@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>chat</title>
+
+  <style>
+    * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .iphone-frame {
+            width: 375px;
+            height: 812px;
+            background: #000;
+            border-radius: 50px;
+            padding: 15px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 
+                        0 0 0 2px #333,
+                        inset 0 0 20px rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            border-radius: 40px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            height: 44px;
+            background: #f2f2f7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .time {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            margin-left: auto;
+        }
+
+        /* Header */
+        .chat-header {
+            background: #f2f2f7;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #e5e5ea;
+            position: relative;
+        }
+
+        .back-button {
+            color: #007aff;
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .header-info {
+            flex: 1;
+            text-align: center;
+        }
+
+        .group-name {
+            font-size: 17px;
+            font-weight: 600;
+            color: #000;
+        }
+
+        .group-members {
+            font-size: 12px;
+            color: #8e8e93;
+        }
+
+        .video-icon {
+            color: #007aff;
+            font-size: 22px;
+        }
+
+        /* Chat Area */
+        .chat-container {
+            flex: 1;
+            background: linear-gradient(to bottom, #f2f2f7 0%, #e5e5ea 100%);
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .date-separator {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .date-bubble {
+            background: rgba(142, 142, 147, 0.12);
+            color: #8e8e93;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            display: inline-block;
+            font-weight: 500;
+        }
+
+        .message-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            max-width: 80%;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-row.sent {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-row.received {
+            align-self: flex-start;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .avatar.donalbain {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .message-bubble {
+            padding: 10px 14px;
+            border-radius: 20px;
+            font-size: 16px;
+            line-height: 1.4;
+            max-width: 260px;
+            word-wrap: break-word;
+            position: relative;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .message-row.sent .message-bubble {
+            background: #007aff;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-row.received .message-bubble {
+            background: #e5e5ea;
+            color: #000;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #8e8e93;
+            margin-top: 2px;
+            text-align: right;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 12px 14px;
+            background: #e5e5ea;
+            border-radius: 20px;
+            width: fit-content;
+            align-self: flex-start;
+            margin-left: 40px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #8e8e93;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        /* Input Area */
+        .input-area {
+            background: #f2f2f7;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid #e5e5ea;
+        }
+
+        .camera-btn, .apps-btn {
+            color: #007aff;
+            font-size: 24px;
+        }
+
+        .message-input {
+            flex: 1;
+            background: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .message-input::placeholder {
+            color: #8e8e93;
+        }
+
+        .mic-btn {
+            color: #007aff;
+            font-size: 24px;
+        }
+
+        /* Home Indicator */
+        .home-indicator {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 134px;
+            height: 5px;
+            background: #000;
+            border-radius: 3px;
+        }
+
+        /* Storm Effect Overlay */
+        .storm-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            background: rgba(26, 26, 46, 0.05);
+            animation: stormPulse 4s infinite;
+        }
+
+        @keyframes stormPulse {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 0.1; }
+        }
+
+        /* Quote styling */
+        .shakespeare-quote {
+            font-style: italic;
+            border-left: 3px solid #007aff;
+            padding-left: 10px;
+            margin: 5px 0;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .reaction {
+            font-size: 20px;
+            margin: 0 2px;
+        }
+  </style>
+
+  
+</head>
+<body>
+  <base target="_blank">
+
+    <div class="iphone-frame">
+        <div class="screen">
+            <div class="storm-overlay"></div>
+
+            <!-- Status Bar -->
+            <div class="status-bar">
+                <span>7:41</span>
+                <div class="time"></div>
+                <div class="status-icons">
+                    <span>📶</span>
+                    <span>📡</span>
+                    <span>🔋</span>
+                </div>
+            </div>
+
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <div class="back-button">
+                    <span>‹</span>
+                    <span>Back</span>
+                </div>
+                <div class="header-info">
+                    <div class="group-name">goated princes</div>
+                    <div class="group-members">Malcolm & Donalbain</div>
+                </div>
+                <div class="video-icon">📹</div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="chat-container">
+                <div class="date-separator">
+                    <span class="date-bubble">Today, 7:15 AM</span>
+                </div>
+
+                <div class="message-row received">
+                    <div class="avatar">M</div>
+                    <div>
+                        <div class="message-bubble">
+                            my bro... are you seeing this? <span class="reaction">😭</span><br><br>
+                            macbeth is literally giving a ted talk about dad's "silver skin" n "golden blood" rn
+                        </div>
+                        <div class="message-time">7:15 AM</div>
+                    </div>
+                </div>
+
+                <div class="message-row sent">
+                    <div class="avatar donalbain">D</div>
+                    <div>
+                        <div class="message-bubble">
+                            im standing RIGHT HERE n i cant even <span class="reaction">💀</span><br><br>
+                            "The wine of life is drawn"??? les bsfr who talks like that at a crime scene??
+                        </div>
+                        <div class="message-time">7:16 AM</div>
+                    </div>
+                </div>
+
+                <div class="message-row received">
+                    <div class="avatar">M</div>
+                    <div>
+                        <div class="message-bubble">
+                            yo n the way he just straight up said smth like KILLING the guards?? "O, yet I do repent me of my fury" <span class="reaction">😭✌</span><br><br>
+                            my guy, you just confessed with extra steps
+                        </div>
+                        <div class="message-time">7:17 AM</div>
+                    </div>
+                </div>
+
+                <div class="message-row sent">
+                    <div class="avatar donalbain">D</div>
+                    <div>
+                        <div class="message-bubble">
+                            NO FR like... "his silver skin laced with his golden blood"<br><br>
+                            thas not grief thas POETRY <span class="reaction">💔💔💔💔</span> hella sus icl
+                        </div>
+                        <div class="message-time">7:18 AM</div>
+                    </div>
+                </div>
+
+                <div class="message-row received">
+                    <div class="avatar">M</div>
+                    <div>
+                        <div class="message-bubble">
+                            dude n lady macbeth <span class="reaction">🤡</span><br><br>
+                            she really said "Help me hence, ho!" n fainted ON CUE<br>
+                            might be a lil obvs now, maam
+                        </div>
+                        <div class="message-time">7:19 AM</div>
+                    </div>
+                </div>
+
+                <div class="message-row sent">
+                    <div class="avatar donalbain">D</div>
+                    <div>
+                        <div class="message-bubble">
+                            "Look to the lady"<br><br>
+                            i swear im not crazy cuz macduff def saw it too <span class="reaction">😭🙏</span><br>
+                            he lit said "Wherefore did you so" - he knows
+                        </div>
+                        <div class="message-time">7:20 AM</div>
+                    </div>
+                </div>
+
+                <div class="message-row received">
+                    <div class="avatar">M</div>
+                    <div>
+                        <div class="message-bubble">
+                            this storm unruly tho <span class="reaction">💔</span><br><br>
+                            "The night has been unruly" - understatement of the century<br>
+                            the moment the clock struck 2am n everything went demonic
+                        </div>
+                        <div class="message-time">7:21 AM</div>
+                    </div>
+                </div>
+
+                <div class="message-row sent">
+                    <div class="avatar donalbain">D</div>
+                    <div>
+                        <div class="message-bubble">
+                            brooo n the porter dude?? <span class="reaction">☠️☠️☠️</span><br><br>
+                            "Knock knock knock" talking about equivocators n hell<br>
+                            dark humor but also accurate ig
+                        </div>
+                        <div class="message-time">7:22 AM</div>
+                    </div>
+                </div>
+
+                <div class="message-row received">
+                    <div class="avatar">M</div>
+                    <div>
+                        <div class="message-bubble">
+                            time to go bud <span class="reaction">🏃💨</span><br><br>
+                            "Let's not consort with them" - you're right<br>
+                            "To show an unfelt sorrow is an office Which the false man does easy"<br><br>
+                            lit quoting their guilt at us
+                        </div>
+                        <div class="message-time">2:23 AM</div>
+                    </div>
+                </div>
+
+                <div class="message-row sent">
+                    <div class="avatar donalbain">D</div>
+                    <div>
+                        <div class="message-bubble">
+                            ireland for me, england for you?<br><br>
+                            "The near in blood, the nearer bloody" <span class="reaction">😐</span><br>
+                            bro we def next on the menu frfr we might be cooked lowk
+                        </div>
+                        <div class="message-time">7:24 AM</div>
+                    </div>
+                </div>
+
+                <div class="message-row received">
+                    <div class="avatar">M</div>
+                    <div>
+                        <div class="message-bubble">
+                            trust no one, stay low, don't end up like dad <span class="reaction">😔</span><br>
+                            "There's warrant in that theft which steals itself"
+                        </div>
+                        <div class="message-time">7:25 AM</div>
+                    </div>
+                </div>
+
+                <div class="message-row sent">
+                    <div class="avatar donalbain">D</div>
+                    <div>
+                        <div class="message-bubble">
+                            cya on the other side bro<br><br>
+                            n dont forget "Our tears are not yet brewed" <span class="reaction">✌️</span><br>
+                            we can mourn when we safe. for now, we gtg asap
+                        </div>
+                        <div class="message-time">7:26 AM</div>
+                    </div>
+                </div>
+
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <div class="camera-btn">📷</div>
+                <input type="text" class="message-input" placeholder="iMessage" readonly>
+                <div class="mic-btn">🎤</div>
+                <div class="apps-btn">➕</div>
+            </div>
+
+            <div class="home-indicator"></div>
+        </div>
+    </div>
+
+  <script>
+    
+  </script>
+</body>
+</html>
